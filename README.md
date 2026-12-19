@@ -8,12 +8,11 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 1 complete: project setup, first FastAPI app, and a health check
-endpoint, with tests.
+Day 2 complete: SQL database with User and Expense models, connected
+to the FastAPI app, with database tests.
 
 ## What is coming
 
-- SQL database for users and expenses
 - Signup and login with hashed passwords and JWT
 - Add, list, update and delete your own expenses
 - Filter by category and month, with a monthly summary
@@ -40,6 +39,7 @@ pytest
 
 - Python
 - FastAPI
+- SQLAlchemy with SQLite (SQL database)
 - Pytest
 
 ## Author
