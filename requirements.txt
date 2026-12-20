@@ -1,3 +1,7 @@
 fastapi
 uvicorn
 sqlalchemy
+pwdlib[argon2]
+pyjwt
+email-validator
+python-multipart
