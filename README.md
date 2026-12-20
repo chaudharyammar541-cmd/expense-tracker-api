@@ -8,12 +8,12 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 2 complete: SQL database with User and Expense models, connected
-to the FastAPI app, with database tests.
+Day 3 complete: SQL database with User and Expense models, plus
+signup and login. Passwords are saved only as Argon2 hashes, and
+login returns a JWT token that expires after 30 minutes.
 
 ## What is coming
 
-- Signup and login with hashed passwords and JWT
 - Add, list, update and delete your own expenses
 - Filter by category and month, with a monthly summary
 - Live deployment with public API docs
@@ -40,6 +40,7 @@ pytest
 - Python
 - FastAPI
 - SQLAlchemy with SQLite (SQL database)
+- Argon2 password hashing and JWT login
 - Pytest
 
 ## Author
