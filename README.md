@@ -8,13 +8,15 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 3 complete: SQL database with User and Expense models, plus
-signup and login. Passwords are saved only as Argon2 hashes, and
-login returns a JWT token that expires after 30 minutes.
+Day 4 complete: SQL database with User and Expense models, secure
+signup and login (Argon2 password hashes, JWT token for 30 minutes),
+and expense endpoints. A logged-in user can add an expense with
+`POST /expenses` and list only their own with `GET /expenses` — the
+owner always comes from the login token, never from the request.
 
 ## What is coming
 
-- Add, list, update and delete your own expenses
+- Get, update and delete your own expenses
 - Filter by category and month, with a monthly summary
 - Live deployment with public API docs
 
