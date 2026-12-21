@@ -1,3 +1,5 @@
+from datetime import date as date_type
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -16,3 +18,24 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class ExpenseCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    # An expense must cost something; zero or negative amounts are rejected.
+    amount: float = Field(gt=0)
+    category: str = Field(min_length=1, max_length=60)
+    date: date_type | None = None
+    note: str | None = Field(default=None, max_length=300)
+
+
+class ExpenseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    amount: float
+    category: str
+    date: date_type
+    note: str | None
+    owner_id: int
