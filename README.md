@@ -46,6 +46,17 @@ uvicorn app.main:app --reload
 Then open http://127.0.0.1:8000/health — you should see `{"status": "ok"}`.
 Interactive API docs are at http://127.0.0.1:8000/docs.
 
+## Example
+
+After signup and login, add an expense with your token:
+
+```bash
+curl -X POST http://127.0.0.1:8000/expenses \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Bus fare", "amount": 100, "category": "transport"}'
+```
+
 ## Tests
 
 ```bash
