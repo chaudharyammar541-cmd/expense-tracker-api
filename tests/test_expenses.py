@@ -86,3 +86,57 @@ def test_amount_must_be_positive(client):
         headers=headers,
     )
     assert response.status_code == 422
+
+
+def create_expense(client, headers, title="Bus fare"):
+    response = client.post(
+        "/expenses",
+        json={"title": title, "amount": 150, "category": "Transport"},
+        headers=headers,
+    )
+    return response.json()["id"]
+
+
+def test_get_update_and_delete_my_expense(client):
+    headers = auth_headers(client, "ammar@example.com")
+    expense_id = create_expense(client, headers)
+
+    fetched = client.get(f"/expenses/{expense_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["title"] == "Bus fare"
+
+    updated = client.patch(
+        f"/expenses/{expense_id}", json={"amount": 200}, headers=headers
+    )
+    assert updated.status_code == 200
+    assert updated.json()["amount"] == 200
+    assert updated.json()["title"] == "Bus fare"  # untouched fields stay
+
+    assert client.delete(f"/expenses/{expense_id}", headers=headers).status_code == 204
+    assert client.get(f"/expenses/{expense_id}", headers=headers).status_code == 404
+
+
+def test_cannot_touch_another_users_expense(client):
+    owner = auth_headers(client, "owner@example.com")
+    other = auth_headers(client, "other@example.com")
+    expense_id = create_expense(client, owner)
+
+    # 404, not 403: the API does not reveal that the expense exists.
+    assert client.get(f"/expenses/{expense_id}", headers=other).status_code == 404
+    assert (
+        client.patch(
+            f"/expenses/{expense_id}", json={"amount": 1}, headers=other
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"/expenses/{expense_id}", headers=other).status_code == 404
+    assert client.get(f"/expenses/{expense_id}", headers=owner).status_code == 200
+
+
+def test_update_rejects_bad_amount(client):
+    headers = auth_headers(client, "ammar@example.com")
+    expense_id = create_expense(client, headers)
+    response = client.patch(
+        f"/expenses/{expense_id}", json={"amount": 0}, headers=headers
+    )
+    assert response.status_code == 422
