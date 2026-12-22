@@ -8,15 +8,17 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 4 complete: SQL database with User and Expense models, secure
+Day 5 complete: SQL database with User and Expense models, secure
 signup and login (Argon2 password hashes, JWT token for 30 minutes),
-and expense endpoints. A logged-in user can add an expense with
-`POST /expenses` and list only their own with `GET /expenses` — the
-owner always comes from the login token, never from the request.
+and full expense management. A logged-in user can add an expense with
+`POST /expenses`, list only their own with `GET /expenses`, and get,
+update or delete one of their own with `GET`, `PATCH` and `DELETE`
+on `/expenses/{id}`. The owner always comes from the login token,
+never from the request, and another user's expense answers 404 —
+the same as one that does not exist.
 
 ## What is coming
 
-- Get, update and delete your own expenses
 - Filter by category and month, with a monthly summary
 - Live deployment with public API docs
 
