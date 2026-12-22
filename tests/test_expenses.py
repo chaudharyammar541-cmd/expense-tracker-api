@@ -140,3 +140,10 @@ def test_update_rejects_bad_amount(client):
         f"/expenses/{expense_id}", json={"amount": 0}, headers=headers
     )
     assert response.status_code == 422
+
+
+
+def test_missing_expense_returns_404(client):
+    headers = auth_headers(client, "ammar@example.com")
+    assert client.get("/expenses/9999", headers=headers).status_code == 404
+    assert client.delete("/expenses/9999", headers=headers).status_code == 404
