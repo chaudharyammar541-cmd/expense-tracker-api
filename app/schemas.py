@@ -39,3 +39,12 @@ class ExpenseOut(BaseModel):
     date: date_type
     note: str | None
     owner_id: int
+
+
+class ExpenseUpdate(BaseModel):
+    # Every field is optional: send only what changed.
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    amount: float | None = Field(default=None, gt=0)
+    category: str | None = Field(default=None, min_length=1, max_length=60)
+    date: date_type | None = None
+    note: str | None = Field(default=None, max_length=300)
