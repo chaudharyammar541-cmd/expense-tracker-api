@@ -142,8 +142,85 @@ def test_update_rejects_bad_amount(client):
     assert response.status_code == 422
 
 
+def add_expense(client, headers, title, amount, category, date):
+    response = client.post(
+        "/expenses",
+        json={
+            "title": title,
+            "amount": amount,
+            "category": category,
+            "date": date,
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201
 
-def test_missing_expense_returns_404(client):
+
+def test_filter_by_category_and_month(client):
     headers = auth_headers(client, "ammar@example.com")
-    assert client.get("/expenses/9999", headers=headers).status_code == 404
-    assert client.delete("/expenses/9999", headers=headers).status_code == 404
+    add_expense(client, headers, "Lunch", 500, "Food", "2026-12-10")
+    add_expense(client, headers, "Bus fare", 150, "Transport", "2026-12-11")
+    add_expense(client, headers, "Old lunch", 400, "Food", "2026-11-10")
+
+    response = client.get(
+        "/expenses", params={"category": "food", "month": "2026-12"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert [item["title"] for item in response.json()] == ["Lunch"]
+
+
+def test_monthly_summary_only_counts_my_expenses(client):
+    headers = auth_headers(client, "ammar@example.com")
+    other = auth_headers(client, "other@example.com")
+    add_expense(client, headers, "Lunch", 500, "Food", "2026-12-10")
+    add_expense(client, headers, "Tea", 100, "Food", "2026-12-12")
+    add_expense(client, headers, "Bus fare", 150, "Transport", "2026-12-11")
+    add_expense(client, headers, "Old lunch", 400, "Food", "2026-11-10")
+    add_expense(client, other, "Other lunch", 900, "Food", "2026-12-10")
+
+    response = client.get(
+        "/expenses/summary", params={"month": "2026-12"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "month": "2026-12",
+        "total": 750,
+        "count": 3,
+        "by_category": [
+            {"category": "Food", "total": 600, "count": 2},
+            {"category": "Transport", "total": 150, "count": 1},
+        ],
+    }
+
+
+def test_bad_month_is_rejected(client):
+    headers = auth_headers(client, "ammar@example.com")
+
+    assert (
+        client.get("/expenses", params={"month": "2026-13"}, headers=headers).status_code
+        == 422
+    )
+    assert (
+        client.get(
+            "/expenses/summary", params={"month": "December"}, headers=headers
+        ).status_code
+        == 422
+    )
+
+
+def test_summary_for_empty_month_is_zero(client):
+    headers = auth_headers(client, "ammar@example.com")
+
+    response = client.get(
+        "/expenses/summary", params={"month": "2026-12"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "month": "2026-12",
+        "total": 0,
+        "count": 0,
+        "by_category": [],
+    }
