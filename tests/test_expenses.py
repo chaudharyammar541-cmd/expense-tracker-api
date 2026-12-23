@@ -224,3 +224,10 @@ def test_summary_for_empty_month_is_zero(client):
         "count": 0,
         "by_category": [],
     }
+
+
+
+def test_bad_month_format_is_rejected(client):
+    headers = auth_headers(client, "ammar@example.com")
+    response = client.get("/expenses/summary?month=december", headers=headers)
+    assert response.status_code == 422
