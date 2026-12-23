@@ -8,32 +8,20 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 5 complete: SQL database with User and Expense models, secure
+Day 6 complete: SQL database with User and Expense models, secure
 signup and login (Argon2 password hashes, JWT token for 30 minutes),
 and full expense management. A logged-in user can add an expense with
 `POST /expenses`, list only their own with `GET /expenses`, and get,
 update or delete one of their own with `GET`, `PATCH` and `DELETE`
-on `/expenses/{id}`. The owner always comes from the login token,
-never from the request, and another user's expense answers 404 —
-the same as one that does not exist.
-
-## Endpoints
-
-| Method | Path | What it does |
-| --- | --- | --- |
-| GET | `/health` | Check the API is running |
-| POST | `/auth/signup` | Create an account |
-| POST | `/auth/login` | Log in and get a token |
-| GET | `/auth/me` | See the logged-in user |
-| POST | `/expenses` | Add an expense |
-| GET | `/expenses` | List my expenses |
-| GET | `/expenses/{id}` | Get one of my expenses |
-| PATCH | `/expenses/{id}` | Update part of an expense |
-| DELETE | `/expenses/{id}` | Delete an expense |
+on `/expenses/{id}`. The list can be filtered by category and month,
+for example `GET /expenses?category=Food&month=2026-12`, and
+`GET /expenses/summary?month=2026-12` returns that month's total,
+expense count and totals by category. The owner always comes from the
+login token, never from the request, and another user's expense
+answers 404 — the same as one that does not exist.
 
 ## What is coming
 
-- Filter by category and month, with a monthly summary
 - Live deployment with public API docs
 
 ## How to run
@@ -45,17 +33,6 @@ uvicorn app.main:app --reload
 
 Then open http://127.0.0.1:8000/health — you should see `{"status": "ok"}`.
 Interactive API docs are at http://127.0.0.1:8000/docs.
-
-## Example
-
-After signup and login, add an expense with your token:
-
-```bash
-curl -X POST http://127.0.0.1:8000/expenses \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Bus fare", "amount": 100, "category": "transport"}'
-```
 
 ## Tests
 
