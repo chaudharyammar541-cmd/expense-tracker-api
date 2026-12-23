@@ -80,7 +80,7 @@ pytest
 - FastAPI
 - SQLAlchemy with SQLite (SQL database)
 - Argon2 password hashing and JWT login
-- Pytest
+- Pytest (20 tests)
 
 ## Author
 
