@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
 from app.models import Expense, User
-from app.schemas import ExpenseCreate, ExpenseOut, ExpenseUpdate
+from app.schemas import ExpenseCreate, ExpenseOut, ExpenseUpdate, MonthlySummary
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
 
@@ -24,18 +27,65 @@ def create_expense(
     return expense
 
 
+MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+
+def month_range(month: str) -> tuple[date, date]:
+    year, month_number = (int(part) for part in month.split("-"))
+    start = date(year, month_number, 1)
+    end = date(year + (month_number == 12), month_number % 12 + 1, 1)
+    return start, end
+
+
 @router.get("", response_model=list[ExpenseOut])
 def list_my_expenses(
+    category: str | None = Query(default=None, min_length=1, max_length=60),
+    month: str | None = Query(default=None, pattern=MONTH_PATTERN),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     # Filter by owner first: a user only ever sees their own expenses.
-    return (
-        db.query(Expense)
-        .filter(Expense.owner_id == current_user.id)
-        .order_by(Expense.date.desc(), Expense.id.desc())
+    query = db.query(Expense).filter(Expense.owner_id == current_user.id)
+    if category is not None:
+        query = query.filter(func.lower(Expense.category) == category.strip().lower())
+    if month is not None:
+        start, end = month_range(month)
+        query = query.filter(Expense.date >= start, Expense.date < end)
+    return query.order_by(Expense.date.desc(), Expense.id.desc()).all()
+
+
+@router.get("/summary", response_model=MonthlySummary)
+def monthly_summary(
+    month: str = Query(pattern=MONTH_PATTERN),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    start, end = month_range(month)
+    rows = (
+        db.query(
+            Expense.category,
+            func.sum(Expense.amount),
+            func.count(Expense.id),
+        )
+        .filter(
+            Expense.owner_id == current_user.id,
+            Expense.date >= start,
+            Expense.date < end,
+        )
+        .group_by(Expense.category)
+        .order_by(func.sum(Expense.amount).desc())
         .all()
     )
+    by_category = [
+        {"category": category, "total": round(total, 2), "count": count}
+        for category, total, count in rows
+    ]
+    return {
+        "month": month,
+        "total": round(sum(item["total"] for item in by_category), 2),
+        "count": sum(item["count"] for item in by_category),
+        "by_category": by_category,
+    }
 
 
 def get_owned_expense(expense_id: int, db: Session, current_user: User) -> Expense:
