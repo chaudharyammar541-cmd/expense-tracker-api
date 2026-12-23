@@ -10,7 +10,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title="Expense Tracker API",
     description="Track personal expenses with a secure REST API.",
-    version="0.5.0",
+    version="0.6.0",
 )
 
 app.include_router(auth_router)
