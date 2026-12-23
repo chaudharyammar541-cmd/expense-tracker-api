@@ -20,6 +20,21 @@ expense count and totals by category. The owner always comes from the
 login token, never from the request, and another user's expense
 answers 404 — the same as one that does not exist.
 
+## Endpoints
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/health` | Check the API is running |
+| POST | `/auth/signup` | Create an account |
+| POST | `/auth/login` | Log in and get a token |
+| GET | `/auth/me` | See the logged-in user |
+| POST | `/expenses` | Add an expense |
+| GET | `/expenses` | List my expenses, filter by category/month |
+| GET | `/expenses/summary` | Monthly total and totals by category |
+| GET | `/expenses/{id}` | Get one of my expenses |
+| PATCH | `/expenses/{id}` | Update part of an expense |
+| DELETE | `/expenses/{id}` | Delete an expense |
+
 ## What is coming
 
 - Live deployment with public API docs
