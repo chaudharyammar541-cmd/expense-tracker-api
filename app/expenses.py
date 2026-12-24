@@ -27,7 +27,8 @@ def create_expense(
     return expense
 
 
-MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+# Realistic years only: 0000-01 and 9999-12 used to crash month_range.
+MONTH_PATTERN = r"^(19|20)\d{2}-(0[1-9]|1[0-2])$"
 
 
 def month_range(month: str) -> tuple[date, date]:
@@ -47,6 +48,10 @@ def list_my_expenses(
     # Filter by owner first: a user only ever sees their own expenses.
     query = db.query(Expense).filter(Expense.owner_id == current_user.id)
     if category is not None:
+        if not category.strip():
+            raise HTTPException(
+                status_code=422, detail="Category filter cannot be blank"
+            )
         query = query.filter(func.lower(Expense.category) == category.strip().lower())
     if month is not None:
         start, end = month_range(month)
@@ -117,8 +122,23 @@ def update_my_expense(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    changes = data.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(
+            status_code=422, detail="Send at least one field to update"
+        )
+    # Only the note may be cleared with null; other fields are required,
+    # so null there is a client error, not something to save or crash on.
+    null_fields = [
+        key for key, value in changes.items() if value is None and key != "note"
+    ]
+    if null_fields:
+        raise HTTPException(
+            status_code=422,
+            detail=f"These fields cannot be empty: {', '.join(null_fields)}",
+        )
     expense = get_owned_expense(expense_id, db, current_user)
-    for field, value in data.model_dump(exclude_unset=True).items():
+    for field, value in changes.items():
         setattr(expense, field, value)
     db.commit()
     db.refresh(expense)
