@@ -8,7 +8,7 @@ and finally expense management with a live deployment.
 
 ## Status
 
-Day 6 complete: SQL database with User and Expense models, secure
+Day 7 complete: SQL database with User and Expense models, secure
 signup and login (Argon2 password hashes, JWT token for 30 minutes),
 and full expense management. A logged-in user can add an expense with
 `POST /expenses`, list only their own with `GET /expenses`, and get,
@@ -18,7 +18,11 @@ for example `GET /expenses?category=Food&month=2026-12`, and
 `GET /expenses/summary?month=2026-12` returns that month's total,
 expense count and totals by category. The owner always comes from the
 login token, never from the request, and another user's expense
-answers 404 — the same as one that does not exist.
+answers 404 — the same as one that does not exist. Wrong input gets a
+clear error instead of a crash or a silent save: blank titles and
+categories, empty updates, null required fields, unknown fields and
+impossible months are rejected with 422, and titles, categories and
+notes are trimmed.
 
 ## Endpoints
 
@@ -34,6 +38,20 @@ answers 404 — the same as one that does not exist.
 | GET | `/expenses/{id}` | Get one of my expenses |
 | PATCH | `/expenses/{id}` | Update part of an expense |
 | DELETE | `/expenses/{id}` | Delete an expense |
+
+## Errors
+
+Wrong input answers 422 and names the field that is wrong:
+
+```json
+{
+  "detail": "Please check your input",
+  "errors": [{"field": "title", "message": "Field required"}]
+}
+```
+
+Login and token problems answer 401 with a plain `detail` message,
+and a missing expense (or another user's expense) answers 404.
 
 ## What is coming
 
@@ -80,7 +98,7 @@ pytest
 - FastAPI
 - SQLAlchemy with SQLite (SQL database)
 - Argon2 password hashing and JWT login
-- Pytest (20 tests)
+- Pytest (41 tests)
 
 ## Author
 
