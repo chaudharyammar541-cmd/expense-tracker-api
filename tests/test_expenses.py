@@ -1,37 +1,3 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from app.database import Base, get_db
-from app.main import app
-
-engine = create_engine(
-    "sqlite://",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
-)
-TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-
-    def override_get_db():
-        db = TestingSession()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
 def auth_headers(client, email):
     client.post("/auth/signup", json={"email": email, "password": "strong-password"})
     login = client.post(
@@ -224,7 +190,6 @@ def test_summary_for_empty_month_is_zero(client):
         "count": 0,
         "by_category": [],
     }
-
 
 
 def test_bad_month_format_is_rejected(client):
