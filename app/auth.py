@@ -44,7 +44,11 @@ def login(
     user = get_user_by_email(db, form.username)
     if not user or not verify_password(form.password, user.hashed_password):
         # One message for both cases, so nobody can guess which emails exist.
-        raise HTTPException(status_code=401, detail="Incorrect email or password")
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return Token(access_token=create_access_token(str(user.id)))
 
 
@@ -54,7 +58,11 @@ def get_current_user(
     user_id = decode_access_token(token)
     user = db.get(User, int(user_id)) if user_id and user_id.isdigit() else None
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return user
 
 
