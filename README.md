@@ -106,7 +106,7 @@ The free host sleeps when idle, so the first visit can take about a minute.
 - FastAPI
 - SQLAlchemy — SQLite locally, Postgres (Neon) when deployed
 - Argon2 password hashing and JWT login
-- Pytest (41 tests)
+- Pytest (44 tests)
 
 ## Author
 
