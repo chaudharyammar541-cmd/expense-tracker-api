@@ -96,7 +96,7 @@ pytest
 
 - Python
 - FastAPI
-- SQLAlchemy with SQLite (SQL database)
+- SQLAlchemy — SQLite locally, Postgres (Neon) when deployed
 - Argon2 password hashing and JWT login
 - Pytest (41 tests)
 
