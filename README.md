@@ -2,6 +2,9 @@
 
 A REST API for tracking personal expenses, built with Python and FastAPI.
 
+**Live API:** https://expense-tracker-api-ammar-8d93.vercel.app
+**Interactive docs:** https://expense-tracker-api-ammar-8d93.vercel.app/docs
+
 This is my flagship backend project. I am building it step by step:
 first the API foundation, then a database, secure signup and login,
 and finally expense management with a live deployment.
