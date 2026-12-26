@@ -56,9 +56,15 @@ Wrong input answers 422 and names the field that is wrong:
 Login and token problems answer 401 with a plain `detail` message,
 and a missing expense (or another user's expense) answers 404.
 
-## What is coming
+## What I learned
 
-- Live deployment with public API docs
+- Designing REST endpoints and clear error responses
+- SQLAlchemy models and relationships (a user owns many expenses)
+- Password hashing with Argon2 and JWT login tokens
+- Ownership checks, so users only ever see their own data
+- Writing tests first for the behaviour that matters (44 tests)
+- Deploying from GitHub to a live host with a real Postgres database,
+  keeping secrets in environment values, never in code
 
 ## How to run
 
