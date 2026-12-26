@@ -108,6 +108,7 @@ with the database on Neon Postgres so data survives restarts.
 Two environment values are set on the host, never in code:
 `DATABASE_URL` (from Neon) and `SECRET_KEY` (a long random value).
 `render.yaml` is also included as an alternative host config.
+Every push to `main` deploys automatically.
 
 ## Tech
 
