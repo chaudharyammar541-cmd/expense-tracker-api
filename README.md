@@ -122,3 +122,7 @@ Every push to `main` deploys automatically.
 
 Ammar Nadeem — Software Engineering student at UMT Lahore,
 aspiring Backend Developer.
+
+- GitHub: https://github.com/chaudharyammar541-cmd
+- LinkedIn: https://www.linkedin.com/in/ammar-nadeem-774a4a3b9
+- Portfolio: https://ammar-nadeem-portfolio.netlify.app/
